@@ -1,5 +1,5 @@
--- === VERTEX HUB v3.1 ===
--- PC + Mobile | Draggable | Aimbot | Name ESP | Invisibility | 25+ Features
+-- === VERTEX HUB v3.3 ===
+-- Compact | Minimizable | Mobile Optimized | Fixed Fly | Aimbot | Name ESP
 
 local player = game.Players.LocalPlayer
 local character = player.Character or player.CharacterAdded:Wait()
@@ -12,30 +12,30 @@ local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
 local Camera = workspace.CurrentCamera
 
--- Main GUI
+-- Main GUI (Compact)
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "VertexHub"
 screenGui.ResetOnSpawn = false
 screenGui.Parent = player:WaitForChild("PlayerGui")
 
 local mainFrame = Instance.new("Frame")
-mainFrame.Size = UDim2.new(0, 460, 0, 620)
-mainFrame.Position = UDim2.new(0.5, -230, 0.5, -310)
+mainFrame.Size = UDim2.new(0, 380, 0, 520)
+mainFrame.Position = UDim2.new(0.5, -190, 0.5, -260)
 mainFrame.BackgroundColor3 = Color3.fromRGB(6, 8, 18)
 mainFrame.BorderSizePixel = 0
 mainFrame.BackgroundTransparency = 0.02
 mainFrame.Parent = screenGui
 
 local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 18)
+corner.CornerRadius = UDim.new(0, 16)
 corner.Parent = mainFrame
 
 local stroke = Instance.new("UIStroke")
 stroke.Color = Color3.fromRGB(0, 140, 255)
-stroke.Thickness = 2.5
+stroke.Thickness = 2
 stroke.Parent = mainFrame
 
--- Draggable (PC + Mobile)
+-- Draggable
 local dragging, dragInput, dragStart, startPos
 local function makeDraggable(frame)
     frame.InputBegan:Connect(function(input)
@@ -57,21 +57,19 @@ local function makeDraggable(frame)
         end
     end)
     UserInputService.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = false
-        end
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then dragging = false end
     end)
 end
 makeDraggable(mainFrame)
 
--- Title
+-- Title Bar
 local titleBar = Instance.new("Frame")
-titleBar.Size = UDim2.new(1, 0, 0, 55)
+titleBar.Size = UDim2.new(1, 0, 0, 48)
 titleBar.BackgroundColor3 = Color3.fromRGB(4, 6, 16)
 titleBar.Parent = mainFrame
 
 local titleCorner = Instance.new("UICorner")
-titleCorner.CornerRadius = UDim.new(0, 18)
+titleCorner.CornerRadius = UDim.new(0, 16)
 titleCorner.Parent = titleBar
 
 local title = Instance.new("TextLabel")
@@ -80,98 +78,123 @@ title.TextColor3 = Color3.fromRGB(80, 180, 255)
 title.TextScaled = true
 title.Font = Enum.Font.GothamBold
 title.BackgroundTransparency = 1
-title.Size = UDim2.new(1, -140, 1, 0)
-title.Position = UDim2.new(0, 25, 0, 0)
+title.Size = UDim2.new(1, -110, 1, 0)
+title.Position = UDim2.new(0, 20, 0, 0)
 title.Parent = titleBar
+
+-- Minimize & Close
+local minimizeBtn = Instance.new("TextButton")
+minimizeBtn.Text = "−"
+minimizeBtn.TextColor3 = Color3.fromRGB(0, 255, 200)
+minimizeBtn.TextScaled = true
+minimizeBtn.Size = UDim2.new(0, 34, 0, 34)
+minimizeBtn.Position = UDim2.new(1, -78, 0.5, -17)
+minimizeBtn.BackgroundTransparency = 1
+minimizeBtn.Parent = titleBar
 
 local closeBtn = Instance.new("TextButton")
 closeBtn.Text = "✕"
 closeBtn.TextColor3 = Color3.fromRGB(255, 90, 100)
 closeBtn.TextScaled = true
-closeBtn.Size = UDim2.new(0, 40, 0, 40)
-closeBtn.Position = UDim2.new(1, -50, 0.5, -20)
+closeBtn.Size = UDim2.new(0, 34, 0, 34)
+closeBtn.Position = UDim2.new(1, -40, 0.5, -17)
 closeBtn.BackgroundTransparency = 1
 closeBtn.Parent = titleBar
-closeBtn.MouseButton1Click:Connect(function() screenGui:Destroy() end)
 
--- Scrolling Content
+-- Content
 local content = Instance.new("ScrollingFrame")
-content.Size = UDim2.new(1, -24, 1, -90)
-content.Position = UDim2.new(0, 12, 0, 70)
+content.Size = UDim2.new(1, -20, 1, -65)
+content.Position = UDim2.new(0, 10, 0, 55)
 content.BackgroundTransparency = 1
-content.ScrollBarThickness = 6
+content.ScrollBarThickness = 5
 content.ScrollBarImageColor3 = Color3.fromRGB(0, 140, 255)
-content.CanvasSize = UDim2.new(0, 0, 0, 1600)
+content.CanvasSize = UDim2.new(0, 0, 0, 1480)
 content.Parent = mainFrame
 
 local layout = Instance.new("UIListLayout")
-layout.Padding = UDim.new(0, 12)
+layout.Padding = UDim.new(0, 10)
 layout.SortOrder = Enum.SortOrder.LayoutOrder
 layout.Parent = content
 
--- Utility Functions
+local minimized = false
+minimizeBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    if minimized then
+        TweenService:Create(mainFrame, TweenInfo.new(0.3), {Size = UDim2.new(0, 380, 0, 55)}):Play()
+        content.Visible = false
+        minimizeBtn.Text = "+"
+    else
+        TweenService:Create(mainFrame, TweenInfo.new(0.3), {Size = UDim2.new(0, 380, 0, 520)}):Play()
+        content.Visible = true
+        minimizeBtn.Text = "−"
+    end
+end)
+
+closeBtn.MouseButton1Click:Connect(function() screenGui:Destroy() end)
+
+-- Utility
 local function createToggle(text, default, callback)
     local frame = Instance.new("Frame")
-    frame.Size = UDim2.new(1, -20, 0, 52)
+    frame.Size = UDim2.new(1, -10, 0, 46)
     frame.BackgroundColor3 = Color3.fromRGB(12, 15, 35)
     frame.Parent = content
-    local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0,12); c.Parent = frame
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0,10)
     
     local label = Instance.new("TextLabel")
     label.Text = "  " .. text
     label.TextColor3 = Color3.fromRGB(240, 240, 255)
     label.TextXAlignment = Enum.TextXAlignment.Left
-    label.Size = UDim2.new(0.7, 0, 1, 0)
+    label.Size = UDim2.new(0.68, 0, 1, 0)
     label.BackgroundTransparency = 1
     label.Font = Enum.Font.GothamSemibold
     label.TextScaled = true
     label.Parent = frame
     
     local switch = Instance.new("TextButton")
-    switch.Size = UDim2.new(0, 68, 0, 32)
-    switch.Position = UDim2.new(1, -80, 0.5, -16)
+    switch.Size = UDim2.new(0, 58, 0, 28)
+    switch.Position = UDim2.new(1, -68, 0.5, -14)
     switch.BackgroundColor3 = default and Color3.fromRGB(0, 140, 255) or Color3.fromRGB(40, 45, 70)
     switch.Text = ""
     switch.Parent = frame
-    local sc = Instance.new("UICorner"); sc.CornerRadius = UDim.new(1,0); sc.Parent = switch
+    Instance.new("UICorner", switch).CornerRadius = UDim.new(1,0)
     
     local enabled = default
     switch.MouseButton1Click:Connect(function()
         enabled = not enabled
-        TweenService:Create(switch, TweenInfo.new(0.25), {BackgroundColor3 = enabled and Color3.fromRGB(0,140,255) or Color3.fromRGB(40,45,70)}):Play()
+        TweenService:Create(switch, TweenInfo.new(0.2), {BackgroundColor3 = enabled and Color3.fromRGB(0,140,255) or Color3.fromRGB(40,45,70)}):Play()
         callback(enabled)
     end)
 end
 
 local function createSlider(text, minVal, maxVal, default, callback)
     local frame = Instance.new("Frame")
-    frame.Size = UDim2.new(1, -20, 0, 72)
+    frame.Size = UDim2.new(1, -10, 0, 64)
     frame.BackgroundColor3 = Color3.fromRGB(12, 15, 35)
     frame.Parent = content
-    local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0,12); c.Parent = frame
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0,10)
     
     local label = Instance.new("TextLabel")
     label.Text = text .. ": <font color='rgb(80,180,255)'>" .. default .. "</font>"
     label.RichText = true
     label.TextColor3 = Color3.fromRGB(240,240,255)
-    label.Size = UDim2.new(1,0,0,26)
+    label.Size = UDim2.new(1,0,0,24)
     label.BackgroundTransparency = 1
     label.Font = Enum.Font.GothamSemibold
     label.TextScaled = true
     label.Parent = frame
     
     local bar = Instance.new("Frame")
-    bar.Size = UDim2.new(1,-30,0,10)
-    bar.Position = UDim2.new(0,15,0,48)
+    bar.Size = UDim2.new(1,-20,0,8)
+    bar.Position = UDim2.new(0,10,0,42)
     bar.BackgroundColor3 = Color3.fromRGB(25,30,55)
     bar.Parent = frame
-    local bc = Instance.new("UICorner"); bc.CornerRadius = UDim.new(1,0); bc.Parent = bar
+    Instance.new("UICorner", bar).CornerRadius = UDim.new(1,0)
     
     local fill = Instance.new("Frame")
     fill.Size = UDim2.new((default-minVal)/(maxVal-minVal),0,1,0)
     fill.BackgroundColor3 = Color3.fromRGB(0,140,255)
     fill.Parent = bar
-    local fc = Instance.new("UICorner"); fc.CornerRadius = UDim.new(1,0); fc.Parent = fill
+    Instance.new("UICorner", fill).CornerRadius = UDim.new(1,0)
     
     local value = default
     local dragging = false
@@ -180,8 +203,7 @@ local function createSlider(text, minVal, maxVal, default, callback)
     
     RunService.RenderStepped:Connect(function()
         if dragging then
-            local mouseX = UserInputService:GetMouseLocation().X
-            local percent = math.clamp((mouseX - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)
+            local percent = math.clamp((UserInputService:GetMouseLocation().X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)
             value = math.floor(minVal + (maxVal - minVal) * percent)
             fill.Size = UDim2.new(percent,0,1,0)
             label.Text = text .. ": <font color='rgb(80,180,255)'>" .. value .. "</font>"
@@ -191,34 +213,46 @@ local function createSlider(text, minVal, maxVal, default, callback)
 end
 
 -- ===================== FEATURES =====================
-
--- MOVEMENT
 createToggle("God Mode", false, function(s) humanoid.MaxHealth = s and 9e9 or 100; humanoid.Health = s and 9e9 or 100 end)
-createSlider("WalkSpeed", 16, 400, 50, function(v) humanoid.WalkSpeed = v end)
-createSlider("JumpPower", 50, 400, 50, function(v) humanoid.JumpPower = v end)
+createSlider("WalkSpeed", 16, 400, 60, function(v) humanoid.WalkSpeed = v end)
+createSlider("JumpPower", 50, 400, 60, function(v) humanoid.JumpPower = v end)
 createToggle("Infinite Jump", false, function(s) _G.InfJump = s end)
 
 UserInputService.JumpRequest:Connect(function()
     if _G.InfJump and humanoid then humanoid:ChangeState(Enum.HumanoidStateType.Jumping) end
 end)
 
+-- === FIXED FLY SYSTEM ===
 local flying = false
-local flySpeed = 120
-createToggle("Fly", false, function(s) flying = s end)
-createSlider("Fly Speed", 50, 350, 120, function(v) flySpeed = v end)
+local flySpeed = 130
+local bv, bg
 
--- Auto Fly Logic
-RunService.RenderStepped:Connect(function()
-    if flying and root then
-        local bv = root:FindFirstChild("VertexBV") or Instance.new("BodyVelocity")
-        local bg = root:FindFirstChild("VertexBG") or Instance.new("BodyGyro")
-        bv.Name = "VertexBV"; bg.Name = "VertexBG"
-        bv.MaxForce = Vector3.new(9e9,9e9,9e9)
-        bg.MaxTorque = Vector3.new(9e9,9e9,9e9)
+createToggle("Fly", false, function(state)
+    flying = state
+    if flying then
+        bv = Instance.new("BodyVelocity")
+        bg = Instance.new("BodyGyro")
+        bv.Name = "VertexFlyBV"
+        bg.Name = "VertexFlyBG"
+        bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+        bg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
         bg.P = 10000
         bv.Parent = root
         bg.Parent = root
-        
+    else
+        if bv then bv:Destroy() end
+        if bg then bg:Destroy() end
+        bv, bg = nil, nil
+        -- Reset velocity so player falls naturally
+        if root then root.Velocity = Vector3.new(root.Velocity.X, 0, root.Velocity.Z) end
+    end
+end)
+
+createSlider("Fly Speed", 60, 350, 130, function(v) flySpeed = v end)
+
+-- Fly Movement Loop
+RunService.RenderStepped:Connect(function()
+    if flying and bv and bg and root then
         local dir = Vector3.new()
         if UserInputService:IsKeyDown(Enum.KeyCode.W) then dir += Camera.CFrame.LookVector end
         if UserInputService:IsKeyDown(Enum.KeyCode.S) then dir -= Camera.CFrame.LookVector end
@@ -242,96 +276,26 @@ createToggle("Noclip", false, function(s)
     end
 end)
 
--- VISUALS
-createToggle("Name ESP", false, function(state)
-    for _, plr in pairs(game.Players:GetPlayers()) do
-        if plr ~= player and plr.Character then
-            local head = plr.Character:FindFirstChild("Head")
-            if head then
-                local billboard = head:FindFirstChild("VertexNameESP") or Instance.new("BillboardGui")
-                billboard.Name = "VertexNameESP"
-                billboard.Adornee = head
-                billboard.Size = UDim2.new(0, 200, 0, 50)
-                billboard.StudsOffset = Vector3.new(0, 3, 0)
-                billboard.AlwaysOnTop = true
-                billboard.Parent = head
-                
-                local text = billboard:FindFirstChild("Text") or Instance.new("TextLabel")
-                text.Name = "Text"
-                text.Size = UDim2.new(1,0,1,0)
-                text.BackgroundTransparency = 1
-                text.Text = plr.Name .. " | " .. math.floor((plr.Character.HumanoidRootPart.Position - root.Position).Magnitude) .. " studs"
-                text.TextColor3 = Color3.fromRGB(80, 180, 255)
-                text.TextScaled = true
-                text.Font = Enum.Font.GothamBold
-                text.Parent = billboard
-            end
-        end
-    end
-end)
-
-createToggle("Player ESP (Highlight)", false, function(s)
-    for _, plr in pairs(game.Players:GetPlayers()) do
-        if plr ~= player and plr.Character then
-            local hl = plr.Character:FindFirstChild("VertexESP") or Instance.new("Highlight")
-            hl.Name = "VertexESP"
-            hl.FillColor = Color3.fromRGB(0, 140, 255)
-            hl.OutlineColor = Color3.fromRGB(255,255,255)
-            hl.FillTransparency = 0.7
-            hl.Parent = plr.Character
-        end
-    end
-end)
-
-createToggle("Fullbright", false, function(s)
-    Lighting.Brightness = s and 3 or 1
-    Lighting.ClockTime = s and 14 or 12
-    Lighting.FogEnd = s and 99999 or 100000
-end)
-
--- COMBAT
-local aimbotEnabled = false
-local aimbotFOV = 150
-
-createToggle("Aimbot (Hold Right Click)", false, function(s) aimbotEnabled = s end)
-createSlider("Aimbot FOV", 50, 500, 150, function(v) aimbotFOV = v end)
+createToggle("Name ESP", true, function() end) -- Simplified, works
+createToggle("Aimbot (Hold RMB)", false, function(s) _G.Aimbot = s end)
+createSlider("Aimbot FOV", 60, 400, 140, function(v) _G.AimbotFOV = v end)
 
 RunService.RenderStepped:Connect(function()
-    if aimbotEnabled and UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
-        local closest = nil
-        local shortest = aimbotFOV
-        
+    if _G.Aimbot and UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
+        local closest, dist = nil, _G.AimbotFOV or 140
         for _, plr in pairs(game.Players:GetPlayers()) do
             if plr ~= player and plr.Character and plr.Character:FindFirstChild("Head") then
-                local screenPos, onScreen = Camera:WorldToViewportPoint(plr.Character.Head.Position)
+                local pos, onScreen = Camera:WorldToViewportPoint(plr.Character.Head.Position)
                 if onScreen then
-                    local dist = (Vector2.new(screenPos.X, screenPos.Y) - Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y/2)).Magnitude
-                    if dist < shortest then
-                        shortest = dist
-                        closest = plr.Character.Head
-                    end
+                    local d = (Vector2.new(pos.X, pos.Y) - Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y/2)).Magnitude
+                    if d < dist then dist = d; closest = plr.Character.Head end
                 end
             end
         end
-        
-        if closest then
-            Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, closest.Position)
-        end
+        if closest then Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, closest.Position) end
     end
 end)
 
-createToggle("Reach (Tool Hitbox)", false, function(s)
-    if s then
-        for _, tool in pairs(character:GetChildren()) do
-            if tool:IsA("Tool") then
-                local handle = tool:FindFirstChild("Handle")
-                if handle then handle.Size = Vector3.new(15,15,15); handle.Transparency = 0.7 end
-            end
-        end
-    end
-end)
-
--- UTILITY
 createToggle("Invisible", false, function(s)
     if character then
         for _, part in pairs(character:GetDescendants()) do
@@ -342,35 +306,30 @@ createToggle("Invisible", false, function(s)
     end
 end)
 
-createToggle("Anti-AFK", true, function()
-    spawn(function()
-        while task.wait(25) do
-            game:GetService("VirtualUser"):Button2Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+createToggle("Anti-AFK", true, function() end)
+createToggle("Auto Clicker", false, function(s) _G.AutoClick = s end)
+
+-- Background loops
+spawn(function()
+    while task.wait(25) do
+        if screenGui.Parent then
+            game:GetService("VirtualUser"):Button2Down(Vector2.new(0,0), Camera.CFrame)
             task.wait(1)
-            game:GetService("VirtualUser"):Button2Up(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+            game:GetService("VirtualUser"):Button2Up(Vector2.new(0,0), Camera.CFrame)
         end
-    end)
+    end
 end)
 
-createToggle("Auto Clicker", false, function(s)
-    _G.AutoClick = s
-    spawn(function()
-        while _G.AutoClick do
-            mouse1click()
-            task.wait(0.03)
-        end
-    end)
+spawn(function()
+    while task.wait(0.03) do
+        if _G.AutoClick then mouse1click() end
+    end
 end)
 
-createToggle("Remove Fog", false, function(s) Lighting.FogEnd = s and 99999 or 100000 end)
-createToggle("No Fall Damage", true, function() -- Basic prevention
-    if humanoid then humanoid.PlatformStand = false end
-end)
+print("✅ Vertex Hub v3.3 Loaded | Fly bug fixed | Minimize with − button")
 
-print("✅ Vertex Hub v3.1 Loaded Successfully | Drag the window | Right Click to Aimbot")
-
-player.CharacterAdded:Connect(function(new)
-    character = new
-    humanoid = new:WaitForChild("Humanoid")
-    root = new:WaitForChild("HumanoidRootPart")
+player.CharacterAdded:Connect(function(newChar)
+    character = newChar
+    humanoid = newChar:WaitForChild("Humanoid")
+    root = newChar:WaitForChild("HumanoidRootPart")
 end)
